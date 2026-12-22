@@ -485,7 +485,36 @@ function onPageClick(ev) {
   $("#queue").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
+// Mobile only: the sidebar opens as a drawer from the hamburger button.
+function bindMenu() {
+  const btn = $("#menu-btn");
+  const mobile = matchMedia("(max-width: 760px)");
+  const setOpen = (open) => {
+    document.body.classList.toggle("nav-open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    $(".main").inert = open;
+  };
+  const close = () => {
+    if (!document.body.classList.contains("nav-open")) return;
+    setOpen(false);
+    btn.focus();
+  };
+  btn.addEventListener("click", () => setOpen(!document.body.classList.contains("nav-open")));
+  $("#backdrop").addEventListener("click", close);
+  $("#sidebar").addEventListener("click", (ev) => {
+    if (!ev.target.closest("a")) return;
+    ev.preventDefault();
+    close();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") close();
+  });
+  mobile.addEventListener("change", () => setOpen(false));
+}
+
 function bindEvents() {
+  bindMenu();
   $("#search").addEventListener("input", (ev) => {
     state.filters.q = ev.target.value;
     renderGroups();
