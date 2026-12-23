@@ -6,8 +6,8 @@
   <title>Studio desk_.</title>
   <meta name="description" content="Studio desk: all work, organised around what is overdue, blocked and due today.">
   <script>
-    // Apply the saved or system theme before first paint.
-    try { var t = localStorage.getItem("theme"); document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) { document.documentElement.dataset.theme = "light"; }
+    // Start in light mode unless dark was chosen with the toggle, before first paint.
+    try { var t = localStorage.getItem("theme"); document.documentElement.dataset.theme = t || "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }
   </script>
   <link rel="icon" href="favicon.ico?v=2" sizes="32x32">
   <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
@@ -74,9 +74,12 @@
       <section class="toolbar" aria-label="Filters">
       <div class="search-wrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="Search title, client, brand…" aria-label="Search work items">
+        <input id="search" type="search" placeholder="Search…" aria-label="Search work items">
       </div>
-      <div class="chip-row" id="status-chips" role="group" aria-label="Filter by status"></div>
+      <details class="dropdown" id="status-dropdown">
+        <summary><span id="status-label">All statuses</span></summary>
+        <div class="dropdown-menu" id="status-options" role="group" aria-label="Filter by status"></div>
+      </details>
       <select id="filter-client" aria-label="Filter by client"></select>
       <select id="filter-owner" aria-label="Filter by owner"></select>
       <select id="filter-priority" aria-label="Filter by priority">
@@ -93,7 +96,7 @@
       </div>
       <label class="done-toggle">
         <input type="checkbox" id="hide-done" checked>
-        <span>Show Done</span>
+        <span>Hide Done</span>
       </label>
       <button class="btn clear-btn" id="clear-filters" type="button">Clear filter</button>
     </section>
@@ -101,7 +104,7 @@
       <div id="empty-state" class="empty-state" hidden>
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>
         <h2 id="empty-title">No work yet</h2>
-        <p id="empty-body">Jobs show up here once they are added to the tracker.</p>
+        <p id="empty-body">Tasks show up here once they are added to the tracker.</p>
         <button class="btn" id="empty-reset" type="button" hidden>Clear filters</button>
       </div>
       <footer class="pager" id="pager" hidden></footer>

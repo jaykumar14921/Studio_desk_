@@ -44,9 +44,9 @@ const state = {
 
 const TABS = [
   { key: "all", tone: "urgent", label: "All" },
-  { key: "overdue", tone: "danger", label: "Overdue", who: "Owners" },
-  { key: "blocked", tone: "warning", label: "Blocked", who: "Follow up" },
-  { key: "today", tone: "accent", label: "Due today", who: "Owners" },
+  { key: "overdue", tone: "danger", label: "Overdue" },
+  { key: "blocked", tone: "warning", label: "Blocked" },
+  { key: "today", tone: "accent", label: "Due today" },
   { key: "upcoming", tone: "success", label: "Coming up" },
 ];
 
@@ -199,26 +199,6 @@ function dueHtml(e) {
 const prioHtml = (e) => `<span class="prio ${e.priority}">${PRIORITY_LABEL[e.priority]}</span>`;
 
 /* ---------- summary tiles ---------- */
-function chipHtml(ini) {
-  const hue = OWNER_HUES[Math.max(0, Object.keys(state.people).indexOf(ini)) % OWNER_HUES.length];
-  return `<span class="owner" style="--h:${hue}" aria-hidden="true">${escapeHtml(ini)}</span>`;
-}
-
-// People ranked by how many of these jobs they own.
-function rankedOwners(items) {
-  const count = new Map();
-  items.forEach((e) => e.owners.forEach((o) => count.set(o, (count.get(o) || 0) + 1)));
-  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([o]) => o);
-}
-
-function whoHtml(items, label) {
-  const owners = rankedOwners(items);
-  if (!owners.length) return `<div class="scard-who"><span class="scard-who-label">No one to chase</span></div>`;
-  const shown = owners.slice(0, 2);
-  const extra = owners.length - shown.length;
-  return `<div class="scard-who"><span class="scard-who-label">${label}</span><span class="stack">${shown.map(chipHtml).join("")}</span><span class="scard-names">${shown.map(firstName).join(", ")}${extra ? ` +${extra}` : ""}</span></div>`;
-}
-
 const upcomingSorted = (p) => [...p.rest].sort((a, b) => a.diff - b.diff || byPriority(a, b));
 // "All" = every queue in order, with Done jobs last.
 const allQueue = (p) => [...p.overdue, ...p.blocked, ...p.today, ...upcomingSorted(p), ...p.done];
@@ -234,10 +214,9 @@ function queueItems(parts, key) {
 function tabText(parts, key) {
   const items = queueItems(parts, key);
   const n = items.length;
-  const jobs = (k) => `${k} ${k === 1 ? "job" : "jobs"}`;
+  const jobs = (k) => `${k} ${k === 1 ? "task" : "tasks"}`;
   if (key === "all") {
-    const open = n - parts.done.length;
-    return { hint: "Every job, open and done", foot: `${open} open · ${parts.done.length} done`, desc: "Every job, grouped by queue. Done jobs are listed last." };
+    return { hint: "Every task, open and done", desc: "Every task, grouped by queue. Done tasks are listed last." };
   }
   if (key === "overdue")
     return { hint: n ? `Oldest is ${lateDays(items[0])} ${lateDays(items[0]) === 1 ? "day" : "days"} late` : "Nothing overdue", desc: "Past due and not done, longest overdue first." };
@@ -255,7 +234,6 @@ function tabText(parts, key) {
     };
   return {
     hint: n ? `Next due ${items[0].diff === 0 ? "today" : items[0].diff === 1 ? "tomorrow" : shortDate(items[0].dueDate)}` : "Nothing scheduled",
-    foot: "Sorted by due date",
     desc: "Everything else that is open, by due date.",
   };
 }
@@ -269,11 +247,9 @@ function tilesFor(parts, allParts) {
 
 function tileHtml(t) {
   const on = state.tab === t.key;
-  const who = t.who ? whoHtml(t.items, t.who) : `<div class="scard-who"><span class="scard-who-label">${escapeHtml(t.foot)}</span></div>`;
   return `<button type="button" class="scard tone-${t.tone}" data-tab="${t.key}" aria-pressed="${on}">
     <span class="scard-top"><span class="scard-num">${t.items.length}</span><span class="scard-label">${t.label}</span></span>
     <span class="scard-hint">${escapeHtml(t.hint)}</span>
-    ${who}
   </button>`;
 }
 
@@ -292,7 +268,7 @@ function rowHtml(e) {
   </li>`;
 }
 
-const THEAD = `<div class="thead" aria-hidden="true"><span>Job</span><span>Priority</span><span>Status</span><span>Owner</span><span>Due</span></div>`;
+const THEAD = `<div class="thead" aria-hidden="true"><span>Task</span><span>Priority</span><span>Status</span><span>Owner</span><span>Due</span></div>`;
 
 // Sub-headings: by client / by status, by due day (Coming up), or by queue (All).
 function plainGroup(e) {
@@ -374,7 +350,7 @@ function renderGroups() {
 
   if (state.items.length === 0) {
     // No data at all: show only the message, without the filter controls.
-    showMessage("No work yet", "Jobs show up here once they are added to the tracker. Nothing is hiding behind a filter.", false);
+    showMessage("No work yet", "Tasks show up here once they are added to the tracker. Nothing is hiding behind a filter.", false);
     queue.classList.add("is-bare");
     return;
   }
@@ -405,7 +381,7 @@ function renderGroups() {
     summary.style.setProperty("--tiles", tiles.length);
     summary.innerHTML = tiles.map(tileHtml).join("");
     const active = tiles.find((t) => t.key === state.tab);
-    $("#queue-title").textContent = active.key === "all" ? "All jobs" : active.label;
+    $("#queue-title").textContent = active.key === "all" ? "All tasks" : active.label;
     $("#queue-desc").textContent = active.desc;
     const groupFn = active.key === "upcoming" ? bucketGroup : active.key === "all" ? queueGroup(allParts) : null;
     wrap.innerHTML = active.items.length
@@ -421,7 +397,7 @@ function renderGroups() {
       return (typeof oa === "number" ? oa - ob : oa.localeCompare(ob)) || byPriority(a, b);
     });
     $("#queue-title").textContent = "All work";
-    $("#queue-desc").textContent = state.groupBy === "client" ? "Every job, grouped by client." : "Every job, grouped by status.";
+    $("#queue-desc").textContent = state.groupBy === "client" ? "Every task, grouped by client." : "Every task, grouped by status.";
     wrap.innerHTML = tableHtml(sorted, plainGroup);
   }
 }
@@ -442,13 +418,17 @@ function renderSidebar() {
     .join("");
 }
 
-function renderStatusChips() {
-  $("#status-chips").innerHTML = Object.entries(STATUS_LABELS)
-    .map(([key, label]) => {
-      const on = state.filters.status.has(key);
-      return `<button type="button" class="chip${on ? " is-on" : ""}" data-status="${key}" aria-pressed="${on}">${label}</button>`;
-    })
-    .join("");
+// Builds the checkboxes once, then only syncs them, so the open menu keeps keyboard focus.
+function renderStatusFilter() {
+  const box = $("#status-options");
+  if (!box.children.length) {
+    box.innerHTML = Object.entries(STATUS_LABELS)
+      .map(([key, label]) => `<label class="dropdown-item"><input type="checkbox" value="${key}"><span>${label}</span></label>`)
+      .join("");
+  }
+  box.querySelectorAll("input").forEach((i) => (i.checked = state.filters.status.has(i.value)));
+  const picked = Object.keys(STATUS_LABELS).filter((k) => state.filters.status.has(k));
+  $("#status-label").textContent = picked.length ? picked.map((k) => STATUS_LABELS[k]).join(", ") : "All statuses";
 }
 
 function renderSubtitle() {
@@ -463,7 +443,7 @@ function renderSubtitle() {
 
 function renderAll() {
   renderSidebar();
-  renderStatusChips();
+  renderStatusFilter();
   renderGroups();
   renderSubtitle();
 }
@@ -520,14 +500,25 @@ function bindEvents() {
     renderGroups();
   });
 
-  $("#status-chips").addEventListener("click", (ev) => {
-    const btn = ev.target.closest("[data-status]");
-    if (!btn) return;
-    const key = btn.dataset.status;
-    state.filters.status.has(key) ? state.filters.status.delete(key) : state.filters.status.add(key);
-    renderStatusChips();
-    renderGroups();
+  const dropdown = $("#status-dropdown");
+  $("#status-options").addEventListener("change", (ev) => {
+    const { value, checked } = ev.target;
+    checked ? state.filters.status.add(value) : state.filters.status.delete(value);
+    renderStatusFilter();
+    // Before the data has loaded there is nothing to filter.
+    if (state.raw) renderGroups();
   });
+  // Close the status menu on an outside click or Escape.
+  document.addEventListener("click", (ev) => {
+    if (!dropdown.contains(ev.target)) dropdown.open = false;
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !dropdown.open) return;
+    dropdown.open = false;
+    dropdown.querySelector("summary").focus();
+  });
+  // Fill the menu straight away, so it is never empty.
+  renderStatusFilter();
 
   $("#filter-client").addEventListener("change", (ev) => {
     state.filters.client = ev.target.value;
@@ -565,9 +556,11 @@ function bindEvents() {
     renderGroups();
   });
 
+  // These regions are re-rendered often, so their buttons are handled by delegation.
   $("#summary").addEventListener("click", onTabClick);
   $("#pager").addEventListener("click", onPageClick);
 
+  // Shared by the toolbar button and the button in the "no matches" message.
   const clearFilters = () => {
     state.filters = { q: "", status: new Set(), client: "all", owner: "all", priority: "all", hideDone: true };
     $("#search").value = "";
@@ -575,7 +568,8 @@ function bindEvents() {
     $("#filter-owner").value = "all";
     $("#filter-priority").value = "all";
     $("#hide-done").checked = true;
-    
+    renderStatusFilter();
+    // Nothing to redraw if the data never loaded; redrawing would replace the error message.
     if (state.raw) renderAll();
   };
   $("#clear-filters").addEventListener("click", clearFilters);
