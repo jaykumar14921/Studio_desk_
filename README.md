@@ -1,58 +1,52 @@
-# Frontend assignment: "What do I do first?"
+# Studio desk_. — All work (Part 1)
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+- **Repository:** https://github.com/jaykumar14921/Studio_desk_.
+- **Live demo:** https://studiodesk-self.vercel.app/
+- **Before:** ![The starting screen](docs/starting-screen.png)
 
-![The starting screen](docs/starting-screen.png)
+---
 
-All names, clients and brands in this repo are made up.
+## The 3 Questions (When someone opens **Studio desk_.** at 10 AM, they want to answer three questions in under 5 seconds:)
 
-## Your task
+1. **What is already overdue, and who owns it?**
+   Answered immediately by the **Overdue** queue tile and default active table.
+2. **What is blocked, and who do I follow up with?**
+   Answered by the **Blocked** queue tile and table.
+3. **What is due today that still needs action?**
+   Answered by the **Due today** queue tile and table.
+---
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## What Changed: Removed, Grouped, and Moved (and Why)
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+### Removed (cut from visual noise, without dropping data)
+- **Three flat metadata columns (`ID`, `Brand`, `Type`)**: folded into a subtle second line under each task title so the table scans **Task → Priority → Status → Owner → Due** (5 columns instead of 9).
+- **Done tasks from the default view**: hidden behind the **Hide Done** toggle (checked by default) so completed work never competes with open work. They remain reachable via the **All** tile (listed last) or by unchecking **Hide Done** / selecting `Done` in the status filter.
+- **Full names/roles inline in every row**: rows show a coloured initials avatar + first name for quick scanning, while full names and roles stay available in hover tooltips and the Owner dropdown.
+- **Table chrome in empty mode**: when there is no data at all (`Empty` state), the summary tiles and filter toolbar hide so the screen shows a single clean message instead of dead controls.
+- **Wide multi-chip status bar & tall summary tile footers**: compacted during iteration (see commit `dee895e`) into a single multi-select **Status** dropdown and slim single-row queue tiles so desktop filters stay on one line and more tasks fit above the fold.
+- **Desktop table header on mobile**: replaced with stacked responsive grid rows so nothing requires horizontal scrolling on phones.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+### Grouped
+- **5 queue tiles acting as tabs (`All`, `Overdue`, `Blocked`, `Due today`, `Coming up`)**: every task belongs to **exactly one** urgent queue in priority order (`Overdue → Blocked → Due today → Coming up`, with `Done` last in `All`), eliminating duplicates and showing counts at a glance.
+- **Task identity cell**: `title` sits above `client · brand · type · id`, keeping related context together.
+- **Time and category sub-headers**:
+  - **Coming up** groups by due window (*Due today, waiting on client*, *Tomorrow*, day-by-day through day 6, *In a week or two*, *Further out*).
+  - **All** groups by queue.
+  - **By client** and **By status** segmented toggles let users re-group the full open dataset on demand.
+- **Toolbar controls inside the queue card**: search, multi-select status dropdown, client/owner/priority filters, grouping switcher, **Hide Done**, and **Clear filter** live directly above the table they control.
+- **Sidebar client links with open counts**: open task counts sit next to each client name; clicking toggles the client filter.
+- **15-row pagination**: keeps table length calm and consistent even with 5× data (250 items).
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+### Moved
+- **Urgent work to the top & auto-selected**: on load, the view automatically opens the first non-empty urgent queue (`Overdue`, then `Blocked`, then `Due today`, else `Coming up`), sorted by lateness and then priority, due date, and ID.
+- **Relative due urgency into the right-aligned `Due` column**: overdue rows highlight a bold `N days late` figure in red instead of an italic date, with the calendar date beneath it.
+- **Client-review tasks due today** moved from **Due today** into **Coming up → Due today, waiting on client**, with a note in the queue description explaining why.
+- **Blocked items that are also overdue** moved into **Overdue**, with the **Blocked** queue description explicitly noting how many blocked tasks are listed there.
+- **Theme toggle & demo state switcher (`Normal` / `Empty` / `5×`)** placed in the top-right page header for quick switching.
+- **Mobile navigation** moved into a sticky top bar with a slide-in sidebar drawer (`aria-expanded`, `inert`, backdrop click, and `Escape` key support).
 
-**Time:** about 5 hours in total. Take up to 5 days.
+---
 
-**AI tools are allowed.** Add a short note on how you used them.
+## How I use AI Tools
 
-## Run it
-
-No install needed. From this folder:
-
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
-
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+- I have used AI tools throughout the development process to support my work, but I have reviewed and verified the generated code before committing it.
