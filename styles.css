@@ -65,8 +65,8 @@
   --btn: #212830;
 }
 * { box-sizing: border-box; }
-/* Overall UI scale: lower this (e.g. 80%) to shrink everything, raise it (e.g. 90%) to enlarge. */
-html { color-scheme: light; font-size: 90%; }
+/**/
+html { color-scheme: light; font-size: 95%; }
 [data-theme="dark"] { color-scheme: dark; }
 
 body {
