@@ -565,19 +565,21 @@ function bindEvents() {
     renderGroups();
   });
 
-  // These regions are re-rendered often, so their buttons are handled by delegation.
   $("#summary").addEventListener("click", onTabClick);
   $("#pager").addEventListener("click", onPageClick);
 
-  $("#empty-reset").addEventListener("click", () => {
+  const clearFilters = () => {
     state.filters = { q: "", status: new Set(), client: "all", owner: "all", priority: "all", hideDone: true };
     $("#search").value = "";
     $("#filter-client").value = "all";
     $("#filter-owner").value = "all";
     $("#filter-priority").value = "all";
     $("#hide-done").checked = true;
-    renderAll();
-  });
+    
+    if (state.raw) renderAll();
+  };
+  $("#clear-filters").addEventListener("click", clearFilters);
+  $("#empty-reset").addEventListener("click", clearFilters);
 
   document.querySelector(".demo-switch").addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-demo]");
